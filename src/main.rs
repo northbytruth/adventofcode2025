@@ -32,7 +32,6 @@ impl fmt::Display for Instruction {
 
 fn main() {
 
-
     println!("* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *");
     println!(" * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * ");
     println!("* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *");
@@ -41,10 +40,8 @@ fn main() {
     println!(" * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * ");
     println!("* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *");
 
-
-
     // Create a path to the desired file
-    let path = Path::new("/Users/aran/Code/adventofcode2025/day_1/input.dat");
+    let path = Path::new("/Users/aran/Code/adventofcode2025/day_1/input_test_ans_3.dat");
     let display = path.display();
     
 
@@ -73,23 +70,39 @@ fn main() {
         println!("Dial position: {}", dial_position);
         let inst = parse_instruction(instruction);
         println!("Move: {}", inst);
+
+        let extra_zero = extract_zero_counts(&inst, dial_position);
+        count_zeroes = count_zeroes + extra_zero;
+        
         dial_position = apply_instruction(&inst, dial_position);
-        if dial_position == 0 {
-            count_zeroes = count_zeroes + 1;
-        }
-        println!("Count of Zeroes: {}",count_zeroes)
+        // if dial_position == 0 {
+        //     count_zeroes = count_zeroes + 1;
+        // }
+        println!("Count of Zero Clicked: {}",count_zeroes)
     }
+}
 
-    /*
-    So, if the dial were pointing at 5, a rotation of L10 would cause it to point at 95. After that, a rotation of R5 could cause it to point at 0.
+fn extract_zero_counts(instruction: &Instruction, dial_position: i16) -> i16 {
+    // Full loop cross over
+    let full_cycles = instruction.count / 100;
 
-The dial starts by pointing at 50.
-
-You could follow the instructions, but your recent required official North Pole secret entrance security training seminar taught you that the safe is actually a decoy. The actual password is the number of times the dial is left pointing at 0 after any rotation in the sequence.
-     */
-
+    // Partial loop cross over
+    let adjusted_count = instruction.count - full_cycles*100;
     
-
+    match instruction.direction {
+        DialDirection::Left => {
+            if (dial_position - adjusted_count) < 0 {
+                return full_cycles + 1;
+            }
+        },
+        DialDirection::Right => {
+            if (dial_position + adjusted_count) > 99 {
+                return full_cycles + 1;
+            }
+        }
+    }
+    
+    return full_cycles;
 }
 
 fn parse_instruction(raw_instruction: &str) -> Instruction {
